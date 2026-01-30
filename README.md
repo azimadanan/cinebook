@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![MySQL](https://img.shields.io/badge/database-MySQL-blue)](https://www.mysql.com/)
 
-**CineBook** is a sophisticated movie booking application built to demonstrate advanced software engineering principles. It features a modern user interface, a robust Node.js backend, and a comprehensive MySQL database integration.
+**CineBook** is a professional full-stack movie booking system built with Node.js, Express, and MySQL. It demonstrates advanced software engineering principles including **Design Patterns** (Factory Method, Observer) and **Behavioral Construction Designs** (State, Flow, Table-based logic).
 
 ---
 
@@ -65,7 +65,7 @@ This project was developed with a focus on clean code and design patterns:
 
 1.  Clone the repository:
     ```bash
-    git clone https://github.com/your-username/cinebook.git
+    git clone https://github.com/azimadanan/cinebook.git
     cd cinebook
     ```
 2.  Install dependencies:
@@ -104,7 +104,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👥 Authors
 
-- **Your Name** - _Initial Work_
+- **Azim Adanan** - _Initial Work_
 
 ---
 
