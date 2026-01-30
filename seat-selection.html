@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Select Seats | CineBook</title>
+    <link rel="stylesheet" href="seat.css" />
+
+    <!-- ============================================================
+       DESIGN PATTERNS IMPLEMENTED:
+       1. Factory Method Pattern - For creating different ticket types
+       2. Observer Pattern - For automatic UI updates when seats are selected
+       ============================================================ -->
+
+    <!-- Load Design Pattern Classes -->
+    <!-- Factory Method Pattern Files -->
+    <script src="js/patterns/Ticket.js"></script>
+    <script src="js/patterns/AdultTicket.js"></script>
+    <script src="js/patterns/ChildTicket.js"></script>
+    <script src="js/patterns/SeniorTicket.js"></script>
+    <script src="js/patterns/StudentTicket.js"></script>
+    <script src="js/patterns/TicketFactory.js"></script>
+
+    <!-- Observer Pattern Files -->
+    <script src="js/patterns/Observer.js"></script>
+    <script src="js/patterns/BookingManager.js"></script>
+    <script src="js/patterns/observers/PriceDisplayObserver.js"></script>
+    <script src="js/patterns/observers/SeatDisplayObserver.js"></script>
+    <script src="js/patterns/observers/TicketCounterObserver.js"></script>
+    <script src="js/patterns/observers/ConfirmButtonObserver.js"></script>
+
+    <!-- ============================================================
+       GROUP PROJECT 3: BEHAVIORAL CONSTRUCTION DESIGN
+       Algorithmic Viewpoint Implementations
+       ============================================================ -->
+    <!-- 1. State-Based Construction Design -->
+    <script src="js/behavioral/BookingState.js"></script>
+    <!-- 2. Table-Based Construction Design -->
+    <script src="js/behavioral/PricingController.js"></script>
+    <!-- 3. Flow-Based Construction Design -->
+    <script src="js/behavioral/BookingFlow.js"></script>
+
+    <style>
+      /* Additional styles for ticket type selector */
+      .ticket-type-selector {
+        padding: 0 15px;
+        margin: 15px 0;
+      }
+
+      .ticket-type-selector label {
+        color: #aaa;
+        font-size: 14px;
+        display: block;
+        margin-bottom: 8px;
+      }
+
+      .ticket-types {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .ticket-type-btn {
+        background: #222;
+        border: 1px solid #444;
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        flex: 1;
+        min-width: 80px;
+        text-align: center;
+      }
+
+      .ticket-type-btn:hover {
+        border-color: #e52020;
+      }
+
+      .ticket-type-btn.active {
+        background: #e52020;
+        border-color: #e52020;
+        color: #000;
+        font-weight: bold;
+      }
+
+      .ticket-type-btn .price {
+        font-size: 12px;
+        opacity: 0.8;
+        display: block;
+        margin-top: 4px;
+      }
+
+      /* Price animation */
+      .price-updated {
+        animation: priceFlash 0.3s ease;
+      }
+
+      @keyframes priceFlash {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+          color: #e52020;
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      /* Design pattern indicator */
+      .pattern-indicator {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border: 1px solid #e52020;
+        border-radius: 8px;
+        padding: 12px 15px;
+        margin: 10px 15px;
+        font-size: 12px;
+        color: #aaa;
+      }
+
+      .pattern-indicator strong {
+        color: #e52020;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <span class="back" onclick="history.back()">←</span>
+      <h1>Select Seats</h1>
+    </div>
+
+    <!-- MOVIE INFO -->
+    <div class="movie-info">
+      <h3 id="movieTitle">Movie Title</h3>
+      <p id="movieMeta">Duration · Format · Rating</p>
+
+      <div class="info-row">
+        <span>📍</span>
+        <span>Kuala Lumpur – LaLaport BBCC</span>
+      </div>
+
+      <div class="info-row">
+        <span>📅</span>
+        <span id="selectedTime">Thu 22 Jan, 11:55 PM at Hall 10</span>
+      </div>
+    </div>
+
+    <!-- TICKET TYPE SELECTOR - FACTORY METHOD PATTERN -->
+    <div class="ticket-type-selector">
+      <label>Select Ticket Type (Factory Method Pattern):</label>
+      <div class="ticket-types" id="ticketTypeSelector">
+        <!-- Populated by JavaScript using TicketFactory -->
+      </div>
+    </div>
+
+    <!-- SHOWTIMES -->
+    <div class="showtimes">
+      <div class="time-slot" data-time="6:30 PM">
+        6:30 PM<br /><small>2D</small>
+      </div>
+      <div class="time-slot" data-time="8:10 PM">
+        8:10 PM<br /><small>2D</small>
+      </div>
+      <div class="time-slot" data-time="9:45 PM">
+        9:45 PM<br /><small>2D</small>
+      </div>
+      <div class="time-slot active" data-time="11:55 PM">
+        11:55 PM<br /><small>2D</small>
+      </div>
+    </div>
+
+    <!-- SCREEN -->
+    <div class="screen-area">
+      <div class="screen"></div>
+      <div class="screen-text">SCREEN</div>
+    </div>
+
+    <!-- SEAT MAP -->
+    <div class="seat-map">
+      <!-- A -->
+      <div class="seat-row-wrap">
+        <span class="row-letter">A</span>
+        <div class="seat-row">
+          <div class="seat" data-seat="A01">A01</div>
+          <div class="seat" data-seat="A02">A02</div>
+          <div class="seat" data-seat="A03">A03</div>
+          <div class="seat" data-seat="A04">A04</div>
+          <div class="seat" data-seat="A05">A05</div>
+          <div class="seat" data-seat="A06">A06</div>
+          <div class="seat" data-seat="A07">A07</div>
+          <div class="seat oku">♿</div>
+          <div class="seat oku">♿</div>
+        </div>
+        <span class="row-letter">A</span>
+      </div>
+
+      <!-- B -->
+      <div class="seat-row-wrap">
+        <span class="row-letter">B</span>
+        <div class="seat-row">
+          <div class="seat" data-seat="B01">B01</div>
+          <div class="seat" data-seat="B02">B02</div>
+          <div class="seat" data-seat="B03">B03</div>
+          <div class="seat" data-seat="B04">B04</div>
+          <div class="seat" data-seat="B05">B05</div>
+          <div class="seat" data-seat="B06">B06</div>
+          <div class="seat" data-seat="B07">B07</div>
+          <div class="seat" data-seat="B08">B08</div>
+          <div class="seat" data-seat="B09">B09</div>
+          <div class="seat" data-seat="B10">B10</div>
+        </div>
+        <span class="row-letter">B</span>
+      </div>
+
+      <!-- C -->
+      <div class="seat-row-wrap">
+        <span class="row-letter">C</span>
+        <div class="seat-row">
+          <div class="seat" data-seat="C01">C01</div>
+          <div class="seat" data-seat="C02">C02</div>
+          <div class="seat" data-seat="C03">C03</div>
+          <div class="seat" data-seat="C04">C04</div>
+          <div class="seat" data-seat="C05">C05</div>
+          <div class="seat" data-seat="C06">C06</div>
+          <div class="seat" data-seat="C07">C07</div>
+          <div class="seat" data-seat="C08">C08</div>
+          <div class="seat locked">👤</div>
+          <div class="seat locked">👤</div>
+        </div>
+        <span class="row-letter">C</span>
+      </div>
+
+      <!-- D -->
+      <div class="seat-row-wrap">
+        <span class="row-letter">D</span>
+        <div class="seat-row">
+          <div class="seat" data-seat="D01">D01</div>
+          <div class="seat" data-seat="D02">D02</div>
+          <div class="seat" data-seat="D03">D03</div>
+          <div class="seat" data-seat="D04">D04</div>
+          <div class="seat" data-seat="D05">D05</div>
+          <div class="seat" data-seat="D06">D06</div>
+          <div class="seat" data-seat="D07">D07</div>
+          <div class="seat" data-seat="D08">D08</div>
+          <div class="seat" data-seat="D09">D09</div>
+          <div class="seat" data-seat="D10">D10</div>
+        </div>
+        <span class="row-letter">D</span>
+      </div>
+
+      <!-- E -->
+      <div class="seat-row-wrap">
+        <span class="row-letter">E</span>
+        <div class="seat-row">
+          <div class="seat" data-seat="E01">E01</div>
+          <div class="seat" data-seat="E02">E02</div>
+          <div class="seat" data-seat="E03">E03</div>
+          <div class="seat" data-seat="E04">E04</div>
+          <div class="seat" data-seat="E05">E05</div>
+          <div class="seat" data-seat="E06">E06</div>
+          <div class="seat" data-seat="E07">E07</div>
+          <div class="seat" data-seat="E08">E08</div>
+          <div class="seat" data-seat="E09">E09</div>
+          <div class="seat" data-seat="E10">E10</div>
+        </div>
+        <span class="row-letter">E</span>
+      </div>
+
+      <!-- F -->
+      <div class="seat-row-wrap">
+        <span class="row-letter">F</span>
+        <div class="seat-row">
+          <div class="seat" data-seat="F01">F01</div>
+          <div class="seat" data-seat="F02">F02</div>
+          <div class="seat" data-seat="F03">F03</div>
+          <div class="seat" data-seat="F04">F04</div>
+          <div class="seat" data-seat="F05">F05</div>
+          <div class="seat" data-seat="F06">F06</div>
+          <div class="seat" data-seat="F07">F07</div>
+          <div class="seat" data-seat="F08">F08</div>
+          <div class="seat" data-seat="F09">F09</div>
+          <div class="seat" data-seat="F10">F10</div>
+        </div>
+        <span class="row-letter">F</span>
+      </div>
+
+      <!-- G -->
+      <div class="seat-row-wrap">
+        <span class="row-letter">G</span>
+        <div class="seat-row">
+          <div class="seat" data-seat="G01">G01</div>
+          <div class="seat" data-seat="G02">G02</div>
+          <div class="seat" data-seat="G03">G03</div>
+          <div class="seat" data-seat="G04">G04</div>
+          <div class="seat" data-seat="G05">G05</div>
+          <div class="seat" data-seat="G06">G06</div>
+          <div class="seat" data-seat="G07">G07</div>
+          <div class="seat" data-seat="G08">G08</div>
+          <div class="seat" data-seat="G09">G09</div>
+          <div class="seat" data-seat="G10">G10</div>
+        </div>
+        <span class="row-letter">G</span>
+      </div>
+    </div>
+
+    <!-- BOTTOM SUMMARY - Updated by Observer Pattern -->
+    <div class="summary">
+      <div>
+        <div class="summary-title">Seat(s) Selection:</div>
+        <div id="selectedSeats">-</div>
+        <div id="ticketCount"></div>
+      </div>
+
+      <div class="summary-right">
+        <div class="price" id="price">RM 0.00</div>
+        <button class="confirm" id="confirmBtn">Confirm - 0 ticket(s)</button>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * CINEBOOK SEAT SELECTION
+       * Integration of Factory Method and Observer Patterns
+       */
+
+      // Movie data
+      const movieData = {
+        avatar: {
+          title: "Avatar: Fire & Ash",
+          duration: "199 min",
+          format: "IMAX 3D",
+          rating: "PG13",
+        },
+        zootopia2: {
+          title: "Zootopia 2",
+          duration: "108 min",
+          format: "2D",
+          rating: "PG13",
+        },
+        spongebob: {
+          title: "SpongeBob: Search for SquarePants",
+          duration: "96 min",
+          format: "2D",
+          rating: "PG",
+        },
+        anaconda: {
+          title: "Anaconda",
+          duration: "99 min",
+          format: "2D",
+          rating: "18",
+        },
+        housemaid: {
+          title: "The Housemaid",
+          duration: "131 min",
+          format: "2D",
+          rating: "18",
+        },
+        duyung: {
+          title: "Duyung: Legenda Aurora",
+          duration: "110 min",
+          format: "2D",
+          rating: "13",
+        },
+        avengersdoomsday: {
+          title: "Avengers: Doomsday",
+          duration: "TBA",
+          format: "IMAX",
+          rating: "PG13",
+        },
+        spiderman2026: {
+          title: "Spider-Man: Brand New Day",
+          duration: "TBA",
+          format: "IMAX",
+          rating: "PG13",
+        },
+        toystory5: {
+          title: "Toy Story 5",
+          duration: "TBA",
+          format: "2D",
+          rating: "PG",
+        },
+      };
+
+      // Get movie from URL
+      const params = new URLSearchParams(window.location.search);
+      const movieKey = params.get("m") || "avatar";
+
+      if (movieData[movieKey]) {
+        document.getElementById("movieTitle").innerText =
+          movieData[movieKey].title;
+        document.getElementById("movieMeta").innerText =
+          `${movieData[movieKey].duration} · ${movieData[movieKey].format} · ${movieData[movieKey].rating}`;
+      }
+
+      // ==============================================================
+      // OBSERVER PATTERN IMPLEMENTATION
+      // ==============================================================
+
+      // Create the Subject (BookingManager)
+      const bookingManager = new BookingManager();
+      bookingManager.movieTitle = movieData[movieKey]?.title || "Movie";
+      bookingManager.showtime = "Thu 22 Jan, 11:55 PM at Hall 10";
+
+      // Initialize Booking State Machine
+      const bookingStateMachine = new BookingState();
+      bookingStateMachine.setMovieInfo(
+        bookingManager.movieTitle,
+        "Kuala Lumpur – LaLaport BBCC",
+        bookingManager.showtime,
+        "Hall 10",
+      );
+
+      // Update BookingManager when State Machine changes
+      bookingStateMachine.addListener((state, data) => {
+        // State transition logic
+      });
+
+      // Create Observers
+      const priceObserver = new PriceDisplayObserver("price");
+      const seatObserver = new SeatDisplayObserver("selectedSeats");
+      const ticketObserver = new TicketCounterObserver("ticketCount");
+      const buttonObserver = new ConfirmButtonObserver("confirmBtn");
+
+      // Attach Observers
+      bookingManager.attach(priceObserver);
+      bookingManager.attach(seatObserver);
+      bookingManager.attach(ticketObserver);
+      bookingManager.attach(buttonObserver);
+
+      // ==============================================================
+      // FACTORY METHOD PATTERN IMPLEMENTATION
+      // ==============================================================
+
+      // Populate ticket type selector using TicketFactory
+      function initTicketTypeSelector() {
+        const selector = document.getElementById("ticketTypeSelector");
+        const ticketInfo = TicketFactory.getAllTicketInfo();
+
+        selector.innerHTML = "";
+
+        for (const [type, info] of Object.entries(ticketInfo)) {
+          const btn = document.createElement("button");
+          btn.className =
+            "ticket-type-btn" + (type === "adult" ? " active" : "");
+          btn.dataset.type = type;
+          btn.innerHTML = `
+      ${info.name}
+      <span class="price">${info.formattedPrice}</span>
+    `;
+
+          btn.onclick = () => selectTicketType(type);
+          selector.appendChild(btn);
+        }
+
+        console.log(
+          "[CineBook] Factory Method Pattern: Ticket types initialized from TicketFactory",
+        );
+      }
+
+      // Handle ticket type selection
+      function selectTicketType(type) {
+        // Update UI
+        document.querySelectorAll(".ticket-type-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        document.querySelector(`[data-type="${type}"]`).classList.add("active");
+
+        // Update BookingManager - this will trigger Observer notifications
+        bookingManager.setTicketType(type);
+
+        // Calculate price using PricingController (Table-Based)
+        const pricingResult = pricingController.calculatePrice({
+          ticketType: type,
+          date: new Date(),
+          time: bookingManager.showtime,
+          hallType: "standard",
+          quantity: 1,
+        });
+
+        // Update the manager with the precise table-derived price
+        bookingManager.pricePerSeat = pricingResult.pricing.unitPrice;
+        bookingManager.notify(); // Re-calculate totals
+      }
+
+      // Initialize ticket type selector
+      initTicketTypeSelector();
+
+      // ==============================================================
+      // SEAT SELECTION - Uses Observer Pattern
+      // ==============================================================
+
+      // Get all selectable seats
+      const seats = document.querySelectorAll(".seat:not(.locked):not(.oku)");
+
+      seats.forEach((seat) => {
+        seat.onclick = () => {
+          const seatId = seat.dataset.seat;
+
+          if (seatId) {
+            // Toggle seat in BookingManager
+            // This automatically notifies all observers (price, seat display, counter, button)
+            const isSelected = bookingManager.toggleSeat(seatId);
+
+            // STATE-BASED DESIGN: Sync with State Machine
+            if (isSelected) {
+              bookingStateMachine.selectSeat(seatId);
+            } else {
+              bookingStateMachine.deselectSeat(seatId);
+            }
+
+            // Update seat visual
+            seat.classList.toggle("selected", isSelected);
+          }
+        };
+      });
+
+      // ==============================================================
+      // SHOWTIME SELECTION
+      // ==============================================================
+
+      const slots = document.querySelectorAll(".time-slot");
+      const timeText = document.getElementById("selectedTime");
+
+      slots.forEach((slot) => {
+        slot.onclick = () => {
+          slots.forEach((s) => s.classList.remove("active"));
+          slot.classList.add("active");
+
+          const newTime = `Thu 22 Jan, ${slot.dataset.time} at Hall 10`;
+          timeText.innerText = newTime;
+          bookingManager.showtime = newTime;
+        };
+      });
+
+      // ==============================================================
+      // CONFIRM BUTTON - Uses Factory Method to Create Tickets
+      // ==============================================================
+
+      document.getElementById("confirmBtn").onclick = async function () {
+        // Execute Booking Flow
+        const flowResult = await bookingFlow.confirmBooking(bookingManager);
+
+        if (flowResult.success) {
+          bookingStateMachine.confirmBooking();
+          console.log(
+            "[Database] Persisting booking result to Bookings, Seats, and AuditLog tables...",
+          );
+          localStorage.setItem("bookingFlowResult", JSON.stringify(flowResult));
+          window.location.href = flowResult.navigateTo;
+        } else {
+          alert(flowResult.error);
+        }
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CineBook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Video -->
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="avatar index2.mp4" type="video/mp4">
+  </video>
+
+  <!-- Dark Overlay -->
+  <div class="overlay"></div>
+
+  <!-- Center Content -->
+  <div class="intro-center">
+    <span class="tagline">MOVIE BOOKING SYSTEM</span>
+
+    <h1 class="logo">CineBook</h1>
+
+    <p class="subtitle">
+      Book your cinema experience with ease
+    </p>
+
+    <!-- Login / Signup -->
+    <div class="action-buttons">
+      <a href="login.html" class="btn outline">Login</a>
+      <a href="signup.html" class="btn solid">Sign Up</a>
+    </div>
+
+    <!-- Guest Access -->
+    <a class="guest-link" onclick="guestAccess()">Continue as Guest</a>
+  </div>
+
+  <!-- JS -->
+  <script>
+    function guestAccess() {
+      localStorage.setItem("role", "guest");
+      localStorage.setItem("username", "Guest");
+      window.location.href = "home.html";
+    }
+  </script>
+
+</body>
+</html>

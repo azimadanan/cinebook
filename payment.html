@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Payment</title>
+
+    <style>
+      body {
+        margin: 0;
+        background: #000;
+        color: #fff;
+        font-family: "Montserrat", system-ui, sans-serif;
+      }
+
+      .top-bar {
+        display: flex;
+        align-items: center;
+        padding: 16px;
+        border-bottom: 1px solid #333;
+      }
+
+      .back {
+        font-size: 20px;
+        cursor: pointer;
+        margin-right: 12px;
+      }
+    </style>
+
+    <script src="js/behavioral/BookingState.js"></script>
+    <script src="js/patterns/BookingManager.js"></script>
+
+    <style>
+      .title {
+        font-size: 20px;
+      }
+
+      .container {
+        padding: 20px;
+        max-width: 600px;
+      }
+
+      .row {
+        margin-bottom: 18px;
+      }
+
+      .label {
+        font-size: 13px;
+        color: #aaa;
+        margin-bottom: 4px;
+      }
+
+      .value {
+        font-size: 16px;
+      }
+
+      .amount {
+        font-size: 18px;
+        color: #e52020;
+      }
+
+      select {
+        width: 100%;
+        padding: 12px;
+        background: #111;
+        color: #fff;
+        border: 1px solid #333;
+        margin-top: 8px;
+      }
+
+      .pay-btn {
+        width: 95%;
+        margin: 30px auto 10px;
+        display: block;
+        padding: 16px;
+        background: #e52020;
+        color: #000;
+        font-size: 18px;
+        border: none;
+        cursor: pointer;
+      }
+
+      .timer {
+        text-align: center;
+        color: #e52020;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <span class="back" onclick="history.back()">←</span>
+      <span class="title">Payment</span>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="container">
+      <div class="row">
+        <div class="label">Title of Film</div>
+        <div class="value" id="movieTitle">-</div>
+      </div>
+
+      <div class="row">
+        <div class="label">Cinema</div>
+        <div class="value">Kuala Lumpur – LaLaport BBCC</div>
+      </div>
+
+      <div class="row">
+        <div class="label">Show Date / Time</div>
+        <div class="value" id="showTime">-</div>
+      </div>
+
+      <div class="row">
+        <div class="label">Seats</div>
+        <div class="value" id="seats">-</div>
+      </div>
+
+      <div class="row">
+        <div class="label">No. of Tickets</div>
+        <div class="value" id="tickets">Adult 0</div>
+      </div>
+
+      <div class="row">
+        <div class="label">Transaction Amount</div>
+        <div class="value amount" id="amount">RM 0.00</div>
+      </div>
+
+      <div class="row">
+        <label class="label" for="payment-mode">Payment Mode</label>
+        <select id="payment-mode" title="Select Payment Mode">
+          <option>E-Wallet</option>
+          <option>Credit / Debit Card</option>
+          <option>Online Banking</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="pay-btn" onclick="payNow()">Pay Now</button>
+    <div class="timer">⏱ Time Left: <span id="timeLeft">15:00</span></div>
+
+    <script>
+      /* ===============================
+   FETCH BOOKING DATA FROM MYSQL DB
+   (Simulating API call to: SELECT * FROM Bookings WHERE ID = @CurrentBooking)
+================================ */
+
+      // Movie title
+      const movieTitle =
+        localStorage.getItem("movieTitle") || localStorage.getItem("movie");
+
+      // Show time
+      const showTime =
+        localStorage.getItem("selectedTime") ||
+        localStorage.getItem("showTime") ||
+        localStorage.getItem("time");
+
+      // Seats
+      const seats =
+        localStorage.getItem("selectedSeats") || localStorage.getItem("seats");
+
+      // Ticket count
+      const ticketCount = parseInt(localStorage.getItem("ticketCount")) || 0;
+
+      // Ticket price (fallback-safe)
+      const ticketPrice = parseFloat(localStorage.getItem("ticketPrice")) || 19;
+
+      // Combo total
+      const comboTotal = parseFloat(localStorage.getItem("comboTotal")) || 0;
+
+      // Calculate totals
+      const ticketTotal = ticketCount * ticketPrice;
+      const grandTotal = ticketTotal + comboTotal;
+
+      // Display
+      document.getElementById("movieTitle").innerText = movieTitle || "-";
+      document.getElementById("showTime").innerText = showTime || "-";
+      document.getElementById("seats").innerText = seats || "-";
+      document.getElementById("tickets").innerText = `Adult ${ticketCount}`;
+      document.getElementById("amount").innerText =
+        `RM ${grandTotal.toFixed(2)}`;
+
+      // TIMER (Flow-Based Synchronization)
+      // Retrieve the timer started by BookingFlow
+      const flowTimerStart = parseInt(
+        localStorage.getItem("paymentTimerStart"),
+      );
+      const flowTimerDuration =
+        parseInt(localStorage.getItem("paymentTimerDuration")) || 15 * 60;
+
+      let time;
+
+      if (flowTimerStart) {
+        // Calculate remaining time based on flow start time
+        const elapsedSeconds = Math.floor((Date.now() - flowTimerStart) / 1000);
+        time = Math.max(0, flowTimerDuration - elapsedSeconds);
+        console.log(
+          `[CineBook] Syncing with BookingFlow timer. Remaining: ${time}s`,
+        );
+      } else {
+        // Fallback if accessed directly
+        time = 15 * 60;
+      }
+
+      const timerEl = document.getElementById("timeLeft");
+
+      const countdown = setInterval(() => {
+        const min = Math.floor(time / 60);
+        const sec = time % 60;
+
+        timerEl.innerText = `${min}:${sec < 10 ? "0" + sec : sec}`;
+
+        if (time <= 0) {
+          clearInterval(countdown);
+          bookingExpired();
+        }
+        time--;
+      }, 1000);
+
+      /* ===============================
+   BOOKING EXPIRED
+================================ */
+      function bookingExpired() {
+        alert("Session expired. Booking cancelled.");
+        localStorage.clear();
+        window.location.href = "home.html";
+      }
+
+      // PAY NOW (State-Based Transition)
+      function payNow() {
+        const transactionID = "TXN" + Date.now();
+
+        // 1. Initialize State Machine
+        const bookingState = new BookingState();
+
+        // Force state to AWAITING_PAYMENT (since we are on payment page)
+        bookingState.currentState = "AWAITING_PAYMENT";
+
+        // 2. Transition: Process Payment
+        console.log("[CineBook] State Action: processPayment()");
+        bookingState.processPayment("Credit Card");
+
+        // Simulate processing delay
+        const btn = document.querySelector(".pay-btn");
+        const originalText = btn.innerText;
+        btn.innerText = "Processing...";
+        btn.disabled = true;
+
+        setTimeout(() => {
+          // 3. Transition: Payment Success
+          console.log("[CineBook] State Action: paymentSuccess()");
+          bookingState.paymentSuccess();
+
+          localStorage.setItem("transactionID", transactionID);
+          localStorage.setItem("lockedSeats", seats);
+
+          window.location.href = "ticket.html";
+        }, 1500);
+      }
+    </script>
+  </body>
+</html>

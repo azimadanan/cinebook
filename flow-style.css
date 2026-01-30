@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #000;
+  color: #fff;
+  font-family: "Montserrat", system-ui, sans-serif;
+}
+
+/* TOP BAR */
+.top-bar {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+}
+
+.top-bar a {
+  color: white;
+  text-decoration: none;
+  font-size: 20px;
+}
+
+.top-bar h1 {
+  margin: 0 auto;
+  font-size: 18px;
+}
+
+/* SEARCH */
+.search {
+  width: 90%;
+  margin: 10px auto;
+  display: block;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  background: #222;
+  color: #aaa;
+}
+
+/* TABS */
+.tabs {
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+  border-bottom: 1px solid #333;
+}
+
+.tabs span {
+  color: #777;
+}
+
+.tabs .active {
+  color: #ffeb00;
+  border-bottom: 2px solid #ffeb00;
+  padding-bottom: 6px;
+}
+
+/* ITEM LIST */
+.item {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 1px solid #333;
+}
+
+.item img {
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  margin-right: 15px;
+}
+
+.item-info h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.item-info p {
+  margin: 6px 0;
+  color: #ccc;
+  font-size: 14px;
+}
+
+.add {
+  margin-left: auto;
+  background: #ffeb00;
+  color: #000;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 36px;
+  font-size: 20px;
+  text-decoration: none;
+}
+
+/* SUMMARY / BOTTOM BAR */
+.bottom-bar {
+  background: #222;
+  padding: 15px;
+  position: sticky;
+  bottom: 0;
+}
+
+.bottom-bar .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price {
+  color: #ffeb00;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* BUTTON */
+.btn-yellow {
+  display: block;
+  width: 100%;
+  background: #ffeb00;
+  color: #000;
+  text-align: center;
+  padding: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 6px;
+  margin-top: 10px;
+}
+
+/* REVIEW PAGE */
+.review-row {
+  padding: 15px;
+  border-bottom: 1px solid #333;
+}
+
+.review-row span {
+  color: #aaa;
+  display: block;
+  font-size: 13px;
+}
+
+.timer {
+  text-align: center;
+  color: #ffeb00;
+  padding: 10px;
+  font-size: 14px;
+}

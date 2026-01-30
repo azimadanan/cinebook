@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Forgot Password | CineBook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+
+  <!-- Background Video -->
+  <video class="bg-video" autoplay muted loop playsinline>
+    <source src="avatar index2.mp4" type="video/mp4">
+  </video>
+
+  <!-- Overlay -->
+  <div class="overlay"></div>
+
+  <!-- Auth Wrapper -->
+  <div class="auth-wrapper">
+    <div class="auth-container">
+      <h1>Forgot Password</h1>
+
+      <form onsubmit="sendReset(event)">
+        <input type="email" placeholder="Email Address" required>
+
+        <button type="submit" class="btn solid full">
+          Send Reset Link
+        </button>
+      </form>
+
+      <p style="margin-top:20px; font-size:0.9rem;">
+        Remember your password?
+        <a href="login.html">Back to Login</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script>
+    function sendReset(event) {
+      event.preventDefault();
+      alert("Password reset link sent to your email.");
+    }
+  </script>
+
+</body>
+</html>

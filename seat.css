@@ -1,0 +1,177 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+
+body {
+  margin: 0;
+  background: #000;
+  color: #fff;
+  font-family: "Montserrat", system-ui, sans-serif;
+}
+
+/* TOP BAR */
+.top-bar {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+}
+
+.top-bar h1 {
+  margin: auto;
+  font-size: 18px;
+}
+
+/* MOVIE INFO */
+.movie-info {
+  background: #e52020;
+  color: #000;
+  padding: 15px;
+}
+
+.movie-title {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.movie-meta {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.info-row {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+}
+
+/* SHOWTIMES */
+.showtimes {
+  display: flex;
+  gap: 12px;
+  padding: 15px;
+}
+
+.time-slot {
+  border: 1.5px solid #555;
+  border-radius: 12px;
+  padding: 12px 16px;
+  text-align: center;
+  cursor: pointer;
+  color: #ccc;
+}
+
+.time-slot small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.time-slot.active {
+  border-color: #e52020;
+  color: #e52020;
+}
+
+/* SCREEN */
+.screen-area {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.screen {
+  width: 80%;
+  height: 50px;
+  margin: auto;
+  border-top: 6px solid white;
+  border-radius: 100% 100% 0 0;
+}
+
+.screen-text {
+  letter-spacing: 6px;
+  font-size: 12px;
+  color: #ccc;
+}
+
+/* SEATS */
+.seat-map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.seat-row-wrap {
+  display: grid;
+  grid-template-columns: 30px auto 30px;
+  align-items: center;
+  margin: 4px 0;
+}
+
+.row-letter {
+  text-align: center;
+  color: #777;
+}
+
+.seat-row {
+  display: grid;
+  grid-template-columns: repeat(10, 32px);
+  gap: 6px;
+}
+
+.seat {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.seat.selected {
+  background: #ffeb00;
+}
+
+.seat.locked {
+  background: #666;
+  color: #222;
+  cursor: not-allowed;
+}
+
+.seat.oku {
+  background: #6edbd8;
+  cursor: not-allowed;
+}
+
+/* SUMMARY */
+.summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px;
+  background: #222;
+  margin-top: 20px;
+}
+
+.summary-title {
+  font-weight: 600;
+}
+
+.summary-right {
+  text-align: right;
+}
+
+.price {
+  color: #ffeb00;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.confirm {
+  margin-top: 10px;
+  background: #ffeb00;
+  border: none;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Home | CineBook</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="home-page">
+    <!-- HEADER -->
+    <header class="cinebook-header">
+      <h2 class="brand">CineBook</h2>
+      <nav>
+        <a class="active">Movies</a>
+        <a href="bookings.html">My Bookings</a>
+        <a href="profile.html">Profile</a>
+        <a href="#" onclick="logout()">Logout</a>
+      </nav>
+    </header>
+
+    <!-- FEATURED MOVIE -->
+    <section class="featured-movie">
+      <video id="featuredVideo" autoplay muted loop playsinline>
+        <source src="assets/avatar index.mp4" type="video/mp4" />
+      </video>
+
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+
+      <div class="featured-overlay">
+        <h1>Avatar: Fire & Ash</h1>
+        <p>Drama • 199 min</p>
+        <button onclick="openMovie('avatar')">Book Now</button>
+      </div>
+    </section>
+
+    <!-- NOW SHOWING -->
+    <section class="cinebook-container">
+      <h1 class="section-title">Now Showing</h1>
+
+      <div class="movie-grid">
+        <div class="movie-card" onclick="openMovie('zootopia2')">
+          <img src="assets/zootopia 2.jpg" />
+          <h3>Zootopia 2</h3>
+          <span>Animation • 108 min</span>
+        </div>
+
+        <div class="movie-card" onclick="openMovie('spongebob')">
+          <img src="assets/TheSpongeBobSearchforSquarePantsPoster.jpg" />
+          <h3>SpongeBob: Search for SquarePants</h3>
+          <span>Animation • 96 min</span>
+        </div>
+
+        <div class="movie-card" onclick="openMovie('anaconda')">
+          <img src="assets/Anaconda(2025_film).jpg" />
+          <h3>Anaconda</h3>
+          <span>Action • 99 min</span>
+        </div>
+
+        <div class="movie-card" onclick="openMovie('housemaid')">
+          <img src="assets/The Housemaid.jpeg" />
+          <h3>The Housemaid</h3>
+          <span>Thriller • 131 min</span>
+        </div>
+
+        <div class="movie-card" onclick="openMovie('duyung')">
+          <img src="assets/Duyung.jpg" />
+          <h3>Duyung: Legenda Aurora</h3>
+          <span>Romantic Comedy • 110 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPCOMING -->
+    <section class="cinebook-container">
+      <h1 class="section-title">Upcoming Movies</h1>
+
+      <div class="movie-grid upcoming">
+        <div
+          class="movie-card disabled"
+          onclick="openMovie('avengersdoomsday')"
+        >
+          <img src="assets/avengers dooms day.jpg" />
+          <h3>Avengers: Doomsday</h3>
+          <span>Coming Soon</span>
+        </div>
+
+        <div class="movie-card disabled" onclick="openMovie('spiderman2026')">
+          <img src="assets/spiderman brand new day.webp" />
+          <h3>Spider-Man: Brand New Day</h3>
+          <span>Coming Soon</span>
+        </div>
+
+        <div class="movie-card disabled" onclick="openMovie('toystory5')">
+          <img src="assets/Toy_Story_5_poster.jpg" />
+          <h3>Toy Story 5</h3>
+          <span>Coming Soon</span>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      function toggleSound() {
+        featuredVideo.muted = !featuredVideo.muted;
+      }
+
+      function openMovie(key) {
+        window.location.href = "movies.html?m=" + key;
+      }
+
+      function logout() {
+        localStorage.clear();
+        window.location.href = "index.html";
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Movie Details | CineBook</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body class="home-page movie-page">
+    <!-- HEADER -->
+    <header class="cinebook-header">
+      <h2 class="brand">CineBook</h2>
+      <nav>
+        <a href="home.html">Movies</a>
+        <a href="bookings.html">My Bookings</a>
+        <a href="profile.html">Profile</a>
+        <a href="#" onclick="logout()">Logout</a>
+      </nav>
+    </header>
+
+    <!-- TRAILER -->
+    <section class="featured-movie movie-trailer">
+      <video id="movieTrailer" autoplay muted loop playsinline>
+        <source id="trailerSource" />
+      </video>
+      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+    </section>
+
+    <!-- DETAILS -->
+    <section class="cinebook-container">
+      <div class="movie-details-grid">
+        <div class="movie-poster">
+          <img id="moviePoster" alt="Movie Poster" title="Movie Poster" />
+        </div>
+
+        <div class="movie-info">
+          <h1 id="movieTitle"></h1>
+          <p id="movieSub"></p>
+          <p><strong>Director:</strong> <span id="movieDirector"></span></p>
+          <p><strong>Cast:</strong> <span id="movieCast"></span></p>
+          <p><strong>Genre:</strong> <span id="movieGenre"></span></p>
+          <p><strong>Language:</strong> <span id="movieLanguage"></span></p>
+          <p><strong>Runtime:</strong> <span id="movieRuntime"></span></p>
+        </div>
+
+        <div class="movie-action">
+          <button id="bookBtn" class="btn solid">BUY NOW</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYNOPSIS -->
+    <section class="cinebook-container">
+      <h2>Synopsis</h2>
+      <p id="movieDesc"></p>
+    </section>
+
+    <script>
+      const movies = {
+        avatar: {
+          title: "Avatar: Fire & Ash",
+          sub: "25 Dec 2025 | English",
+          director: "James Cameron",
+          cast: "Sam Worthington, Zoe Saldaña",
+          genre: "Sci-Fi, Drama",
+          language: "English",
+          runtime: "199 min",
+          desc: "A new chapter in the Avatar saga.",
+          trailer: "assets/avatar index.mp4",
+          poster: "assets/avatar.jpeg",
+        },
+
+        zootopia2: {
+          title: "Zootopia 2",
+          sub: "2025 | English",
+          director: "Byron Howard",
+          cast: "Ginnifer Goodwin, Jason Bateman",
+          genre: "Animation",
+          language: "English",
+          runtime: "108 min",
+          desc: "Judy Hopps and Nick Wilde uncover a new mystery.",
+          trailer: "assets/zootopia2.mp4",
+          poster: "assets/zootopia 2.jpg",
+        },
+
+        spongebob: {
+          title: "SpongeBob: Search for SquarePants",
+          sub: "2025 | English",
+          director: "Derek Drymon",
+          cast: "Tom Kenny, Bill Fagerbakke",
+          genre: "Animation",
+          language: "English",
+          runtime: "96 min",
+          desc: "SpongeBob embarks on a hilarious adventure.",
+          trailer: "assets/spongebob.mp4",
+          poster: "assets/TheSpongeBobSearchforSquarePantsPoster.jpg",
+        },
+
+        anaconda: {
+          title: "Anaconda",
+          sub: "2025 | English",
+          director: "Tom Gormican",
+          cast: "Jack Black, Paul Rudd",
+          genre: "Action, Horror",
+          language: "English",
+          runtime: "99 min",
+          desc: "Explorers face a deadly giant snake.",
+          trailer: "assets/anaconda.mp4",
+          poster: "assets/Anaconda(2025_film).jpg",
+        },
+
+        housemaid: {
+          title: "The Housemaid",
+          sub: "2025 | Korean",
+          director: "Im Sang-soo",
+          cast: "Seo Yea-ji, Lee Jae-wook",
+          genre: "Thriller",
+          language: "Korean",
+          runtime: "131 min",
+          desc: "Dark secrets inside a wealthy household.",
+          trailer: "assets/housemaid.mp4",
+          poster: "assets/The Housemaid.jpeg",
+        },
+
+        duyung: {
+          title: "Duyung: Legenda Aurora",
+          sub: "2025 | Malay",
+          director: "Osman Ali",
+          cast: "Mira Filzah, Meerqeen",
+          genre: "Romantic Fantasy",
+          language: "Malay",
+          runtime: "110 min",
+          desc: "A magical romance between a human and a mermaid.",
+          trailer: "assets/duyung.mp4",
+          poster: "assets/Duyung.jpg",
+        },
+
+        avengersdoomsday: {
+          title: "Avengers: Doomsday",
+          sub: "Coming Soon",
+          director: "Marvel Studios",
+          cast: "TBA",
+          genre: "Action",
+          language: "English",
+          runtime: "TBA",
+          desc: "Earth’s mightiest heroes face extinction.",
+          trailer: "assets/avengersdoomsday.mp4",
+          poster: "assets/avengers dooms day.jpg",
+        },
+
+        spiderman2026: {
+          title: "Spider-Man: Brand New Day",
+          sub: "Coming Soon",
+          director: "Jon Watts",
+          cast: "Tom Holland, Zendaya",
+          genre: "Action",
+          language: "English",
+          runtime: "TBA",
+          desc: "A new chapter for Spider-Man.",
+          trailer: "assets/spiderman2026.mp4",
+          poster: "assets/spiderman brand new day.webp",
+        },
+
+        toystory5: {
+          title: "Toy Story 5",
+          sub: "Coming Soon",
+          director: "Pixar",
+          cast: "Tom Hanks, Tim Allen",
+          genre: "Animation",
+          language: "English",
+          runtime: "TBA",
+          desc: "Woody and the gang return.",
+          trailer: "assets/toystory5.mp4",
+          poster: "assets/Toy_Story_5_poster.jpg",
+        },
+      };
+
+      const key = new URLSearchParams(window.location.search).get("m");
+      const movie = movies[key];
+      if (!movie) location.href = "home.html";
+
+      movieTitle.innerText = movie.title;
+      movieSub.innerText = movie.sub;
+      movieDirector.innerText = movie.director;
+      movieCast.innerText = movie.cast;
+      movieGenre.innerText = movie.genre;
+      movieLanguage.innerText = movie.language;
+      movieRuntime.innerText = movie.runtime;
+      movieDesc.innerText = movie.desc;
+      moviePoster.src = movie.poster;
+      moviePoster.alt = `Poster for ${movie.title}`;
+      moviePoster.title = movie.title;
+      trailerSource.src = movie.trailer;
+      movieTrailer.load();
+
+      function toggleSound() {
+        movieTrailer.muted = !movieTrailer.muted;
+      }
+
+      function logout() {
+        localStorage.clear();
+        window.location.href = "index.html";
+      }
+      document.getElementById("bookBtn").onclick = () => {
+        window.location.href = `seat-selection.html?m=${key}`;
+      };
+    </script>
+  </body>
+</html>

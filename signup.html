@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sign Up | CineBook</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="auth-page">
+    <!-- Background Video -->
+    <video class="bg-video" autoplay muted loop playsinline>
+      <source src="avatar index2.mp4" type="video/mp4" />
+    </video>
+
+    <!-- Overlay -->
+    <div class="overlay"></div>
+
+    <!-- Auth Wrapper -->
+    <div class="auth-wrapper">
+      <div class="auth-container">
+        <h1>Create Account</h1>
+
+        <form id="signupForm" onsubmit="signupUser(event)">
+          <input type="text" id="fullname" placeholder="Full Name" required />
+          <input type="text" id="username" placeholder="Username" required />
+          <input type="email" id="email" placeholder="Email Address" required />
+          <input
+            type="password"
+            id="password"
+            placeholder="Password"
+            required
+          />
+          <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Confirm Password"
+            required
+          />
+
+          <button type="submit" class="btn solid full">Sign Up</button>
+          <p id="message" style="color: #ff6b6b; margin-top: 10px"></p>
+        </form>
+
+        <p style="margin-top: 20px; font-size: 0.9rem">
+          Already have an account?
+          <a href="login.html">Login</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- JS -->
+    <script>
+      async function signupUser(event) {
+        event.preventDefault();
+
+        const fullname = document.getElementById("fullname").value;
+        const username = document.getElementById("username").value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+        const confirmPassword =
+          document.getElementById("confirmPassword").value;
+
+        if (password !== confirmPassword) {
+          document.getElementById("message").innerText =
+            "Passwords do not match!";
+          return;
+        }
+
+        try {
+          // SEND DATA TO MYSQL DATABASE VIA API
+          const response = await fetch("/api/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, email, password, fullname }),
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            console.log("[Database] User saved to MySQL successfully!");
+            localStorage.setItem("role", "user");
+            localStorage.setItem("username", username);
+            alert("Account created successfully!");
+            window.location.href = "home.html";
+          } else {
+            document.getElementById("message").innerText = result.message;
+          }
+        } catch (error) {
+          console.error("API Error:", error);
+          document.getElementById("message").innerText =
+            "Server not running. Using offline mode.";
+          // Fallback to localStorage if server is not running
+          localStorage.setItem("role", "user");
+          localStorage.setItem("username", username);
+          window.location.href = "home.html";
+        }
+      }
+    </script>
+  </body>
+</html>

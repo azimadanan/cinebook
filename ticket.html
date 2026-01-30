@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Your Ticket</title>
+
+<style>
+body {
+  background: black;
+  color: white;
+  font-family: "Montserrat", system-ui, sans-serif;
+  text-align: center;
+  padding: 30px;
+}
+
+.qr img {
+  width: 200px;
+  margin: 20px 0;
+}
+
+.confirm {
+  color: #00ff66;
+  margin: 10px 0;
+}
+
+.details {
+  text-align: left;
+  max-width: 320px;
+  margin: 20px auto;
+  font-size: 14px;
+}
+
+.back-btn {
+  margin-top: 30px;
+  padding: 14px 24px;
+  background: #e52020;
+  color: #000;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Your Purchase is Confirmed</h2>
+
+<div class="qr">
+  <img id="qr">
+</div>
+
+<div class="confirm">Confirmation ID</div>
+<strong id="txn"></strong>
+
+<div class="details">
+  <p><b>Movie:</b> <span id="movie"></span></p>
+  <p><b>Seats:</b> <span id="seats"></span></p>
+  <p><b>Time:</b> <span id="time"></span></p>
+</div>
+
+<button class="back-btn" onclick="goHome()">Back to Movies</button>
+
+<script>
+/* =========================
+   LOAD BOOKING DATA (FIXED)
+========================= */
+const txn   = localStorage.getItem("transactionID");
+const movie = localStorage.getItem("movieTitle");
+const seats = localStorage.getItem("selectedSeats");   // ✅ FIX
+const time  = localStorage.getItem("selectedTime");    // ✅ FIX
+
+document.getElementById("txn").innerText   = txn || "-";
+document.getElementById("movie").innerText = movie || "-";
+document.getElementById("seats").innerText = seats || "-";
+document.getElementById("time").innerText  = time || "-";
+
+/* =========================
+   QR CODE
+========================= */
+const qrData = `${txn} | ${movie} | ${seats} | ${time}`;
+document.getElementById("qr").src =
+  `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrData)}`;
+
+/* =========================
+   BACK TO MAIN PAGE
+========================= */
+function goHome() {
+  window.location.href = "movies.html";
+}
+</script>
+
+</body>
+</html>
+

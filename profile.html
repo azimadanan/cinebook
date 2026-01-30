@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Profile</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="home-page">
+
+<header class="cinebook-header">
+  <h2 class="brand">CineBook</h2>
+  <nav>
+    <a href="home.html">Movies</a>
+    <a href="bookings.html">My Bookings</a>
+    <a class="active">Profile</a>
+    <a onclick="logout()">Logout</a>
+  </nav>
+</header>
+
+<main class="cinebook-container">
+  <h1 class="section-title">Profile</h1>
+  <p>Name: <span id="name"></span></p>
+  <p>Role: <span id="role"></span></p>
+</main>
+
+<script>
+document.getElementById("name").innerText = localStorage.getItem("username");
+document.getElementById("role").innerText = localStorage.getItem("role");
+function logout(){localStorage.clear();location.href="index.html";}
+</script>
+
+</body>
+</html>

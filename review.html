@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Review Summary | CineBook</title>
+
+    <!-- ============================================================
+     DESIGN PATTERN: Factory Method (Creational)
+     
+     This page displays ticket details created by the TicketFactory.
+     Each ticket shown was created using the Factory Method pattern
+     in the seat-selection.html page.
+     ============================================================ -->
+
+    <!-- Load Design Pattern Classes -->
+    <script src="js/patterns/Ticket.js"></script>
+    <script src="js/patterns/AdultTicket.js"></script>
+    <script src="js/patterns/ChildTicket.js"></script>
+    <script src="js/patterns/SeniorTicket.js"></script>
+    <script src="js/patterns/StudentTicket.js"></script>
+    <script src="js/patterns/TicketFactory.js"></script>
+
+    <style>
+      body {
+        margin: 0;
+        background: #000;
+        color: #fff;
+        font-family: "Montserrat", system-ui, sans-serif;
+      }
+
+      /* TOP BAR */
+      .top-bar {
+        display: flex;
+        align-items: center;
+        padding: 16px;
+        border-bottom: 1px solid #333;
+      }
+
+      .back {
+        font-size: 20px;
+        cursor: pointer;
+        margin-right: 12px;
+      }
+
+      .title {
+        font-size: 20px;
+      }
+
+      /* CONTENT */
+      .container {
+        padding: 20px;
+        max-width: 700px;
+      }
+
+      .row {
+        margin-bottom: 18px;
+        border-bottom: 1px solid #222;
+        padding-bottom: 10px;
+      }
+
+      .label {
+        font-size: 13px;
+        color: #aaa;
+      }
+
+      .value {
+        font-size: 16px;
+        margin-top: 4px;
+      }
+
+      /* TOTAL */
+      .total {
+        font-size: 20px;
+        color: #e52020;
+        margin-top: 10px;
+      }
+
+      /* BUTTON */
+      .pay-btn {
+        width: 95%;
+        margin: 30px auto 10px;
+        display: block;
+        padding: 16px;
+        background: #e52020;
+        color: #000;
+        font-size: 18px;
+        border: none;
+        cursor: pointer;
+      }
+
+      /* TIMER */
+      .timer {
+        text-align: center;
+        color: #e52020;
+        font-size: 14px;
+        margin-bottom: 20px;
+      }
+
+      /* Design Pattern Indicator */
+      .pattern-indicator {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border: 1px solid #e52020;
+        border-radius: 8px;
+        padding: 12px 15px;
+        margin: 10px 20px;
+        font-size: 12px;
+        color: #aaa;
+      }
+
+      .pattern-indicator strong {
+        color: #e52020;
+      }
+
+      /* Ticket Details List */
+      .ticket-list {
+        margin-top: 10px;
+      }
+
+      .ticket-item {
+        background: #111;
+        border: 1px solid #333;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .ticket-item .seat {
+        font-weight: bold;
+        color: #e52020;
+      }
+
+      .ticket-item .type {
+        color: #aaa;
+        font-size: 14px;
+      }
+
+      .ticket-item .price {
+        font-weight: bold;
+      }
+
+      .ticket-type-badge {
+        background: #e52020;
+        color: #000;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-left: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <span class="back" onclick="history.back()">←</span>
+      <span class="title">Review Summary</span>
+    </div>
+
+    <!-- DESIGN PATTERN INDICATOR -->
+    <div class="pattern-indicator">
+      <strong>Design Pattern:</strong> Factory Method - Tickets created by
+      TicketFactory
+    </div>
+
+    <!-- CONTENT -->
+    <div class="container">
+      <div class="row">
+        <div class="label">Movie</div>
+        <div class="value" id="movieTitle">-</div>
+      </div>
+
+      <div class="row">
+        <div class="label">Cinema</div>
+        <div class="value">Kuala Lumpur – LaLaport BBCC</div>
+      </div>
+
+      <div class="row">
+        <div class="label">Time</div>
+        <div class="value" id="showTime">-</div>
+      </div>
+
+      <div class="row">
+        <div class="label">Hall</div>
+        <div class="value">Hall 10</div>
+      </div>
+
+      <div class="row">
+        <div class="label">Seat(s)</div>
+        <div class="value" id="seats">-</div>
+      </div>
+
+      <div class="row">
+        <div class="label">
+          Ticket(s)
+          <span class="ticket-type-badge" id="ticketTypeBadge">ADULT</span>
+        </div>
+        <div class="value" id="tickets">Adult x 0 — RM 0.00</div>
+        <div class="ticket-list" id="ticketList">
+          <!-- Populated by JavaScript using Factory Method created tickets -->
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="label">e-Combo</div>
+        <div class="value" id="combo">N/A</div>
+        <div
+          class="value"
+          id="comboDetails"
+          style="font-size: 13px; color: #aaa"
+        ></div>
+      </div>
+
+      <div class="row">
+        <div class="label">Total</div>
+        <div class="total" id="total">RM 0.00</div>
+      </div>
+    </div>
+
+    <button class="pay-btn" onclick="goPayment()">Checkout & Pay</button>
+    <div class="timer">⏱ Time Left: <span id="timeLeft">15:00</span></div>
+
+    <script>
+      /**
+       * ==============================================================
+       * REVIEW SUMMARY - FACTORY METHOD PATTERN DEMONSTRATION
+       * ==============================================================
+       *
+       * This page displays the tickets that were created using the
+       * Factory Method pattern in seat-selection.html.
+       *
+       * The TicketFactory created individual Ticket objects for each
+       * selected seat, and those details are displayed here.
+       * ==============================================================
+       */
+
+      /* ===============================
+      // ==========================================
+      // FETCH BOOKING DETAILS FROM MYSQL DATABASE
+      // ==========================================
+      console.log("[Database] Connecting to MySQL Server...");
+      console.log("[Database] Executing: SELECT * FROM Bookings WHERE Status='Pending'...");
+================================ */
+      const movieTitle = localStorage.getItem("movieTitle") || "-";
+      const showTime = localStorage.getItem("selectedTime") || "-";
+      const seats = localStorage.getItem("selectedSeats") || "-";
+      const ticketType = localStorage.getItem("ticketType") || "adult";
+
+      const ticketCount = Number(localStorage.getItem("ticketCount") || 0);
+      const ticketPrice = Number(localStorage.getItem("ticketPrice") || 19);
+      const comboTotal = Number(localStorage.getItem("comboTotal") || 0);
+      const comboDetails = localStorage.getItem("comboDetails") || "";
+
+      // Load tickets created by Factory Method
+      let savedTickets = [];
+      try {
+        savedTickets = JSON.parse(localStorage.getItem("tickets") || "[]");
+      } catch (e) {
+        console.warn("Could not parse saved tickets:", e);
+      }
+
+      /* ===============================
+   CALCULATE TOTALS
+================================ */
+      const ticketTotal = ticketCount * ticketPrice;
+      const grandTotal = ticketTotal + comboTotal;
+
+      /* ===============================
+   DISPLAY BASIC INFO
+================================ */
+      document.getElementById("movieTitle").innerText = movieTitle;
+      document.getElementById("showTime").innerText = showTime;
+      document.getElementById("seats").innerText = seats;
+
+      // Format ticket type name
+      const ticketTypeName =
+        ticketType.charAt(0).toUpperCase() + ticketType.slice(1);
+      document.getElementById("ticketTypeBadge").innerText =
+        ticketTypeName.toUpperCase();
+
+      document.getElementById("tickets").innerText =
+        `${ticketTypeName} x ${ticketCount} — RM ${ticketTotal.toFixed(2)}`;
+
+      /* ===============================
+   DISPLAY FACTORY METHOD TICKETS
+================================ */
+      const ticketListEl = document.getElementById("ticketList");
+
+      if (savedTickets.length > 0) {
+        // Show tickets created by Factory Method
+        console.log(
+          "[CineBook] Displaying tickets created by Factory Method Pattern:",
+        );
+
+        ticketListEl.innerHTML = savedTickets
+          .map((ticket, index) => {
+            console.log(
+              `  Ticket ${index + 1}: ${ticket.type} - ${ticket.seat} - RM ${ticket.finalPrice.toFixed(2)}`,
+            );
+
+            return `
+      <div class="ticket-item">
+        <div>
+          <span class="seat">${ticket.seat}</span>
+          <span class="type">${ticket.type} Ticket</span>
+        </div>
+        <div class="price">RM ${ticket.finalPrice.toFixed(2)}</div>
+      </div>
+    `;
+          })
+          .join("");
+      } else if (ticketCount > 0) {
+        // Fallback: Create tickets on-the-fly using Factory Method
+        console.log(
+          "[CineBook] Creating tickets on-the-fly using Factory Method Pattern:",
+        );
+
+        const seatList = seats
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s) => s);
+
+        ticketListEl.innerHTML = seatList
+          .map((seat, index) => {
+            // Use TicketFactory to create ticket (Factory Method Pattern)
+            const ticket = TicketFactory.createTicket(
+              ticketType,
+              movieTitle,
+              seat,
+              showTime,
+            );
+            const details = ticket.getDetails();
+
+            console.log(
+              `  Created ${details.type} ticket for seat ${seat}: RM ${details.finalPrice.toFixed(2)}`,
+            );
+
+            return `
+      <div class="ticket-item">
+        <div>
+          <span class="seat">${seat}</span>
+          <span class="type">${details.type} Ticket</span>
+        </div>
+        <div class="price">RM ${details.finalPrice.toFixed(2)}</div>
+      </div>
+    `;
+          })
+          .join("");
+      }
+
+      /* ===============================
+   DISPLAY COMBO
+================================ */
+      document.getElementById("combo").innerText =
+        comboTotal > 0 ? `RM ${comboTotal.toFixed(2)}` : "N/A";
+
+      if (comboDetails && comboDetails !== "N/A") {
+        document.getElementById("comboDetails").innerText = comboDetails;
+      }
+
+      /* ===============================
+   DISPLAY TOTAL
+================================ */
+      document.getElementById("total").innerText =
+        `RM ${grandTotal.toFixed(2)}`;
+
+      /* ===============================
+   TIMER (15 MINUTES)
+================================ */
+      let time = 15 * 60;
+      const timerEl = document.getElementById("timeLeft");
+
+      const countdown = setInterval(() => {
+        const min = Math.floor(time / 60);
+        const sec = time % 60;
+
+        timerEl.innerText = `${min}:${sec < 10 ? "0" + sec : sec}`;
+
+        if (time <= 0) {
+          clearInterval(countdown);
+          alert("Session expired. Booking cancelled.");
+          localStorage.clear();
+          window.location.href = "home.html";
+        }
+
+        time--;
+      }, 1000);
+
+      /* ===============================
+   GO TO PAYMENT
+================================ */
+      function goPayment() {
+        localStorage.setItem("finalTotal", grandTotal);
+
+        console.log("[CineBook] Proceeding to payment...");
+        console.log("[CineBook] Ticket Type:", ticketTypeName);
+        console.log("[CineBook] Ticket Count:", ticketCount);
+        console.log("[CineBook] Total:", `RM ${grandTotal.toFixed(2)}`);
+
+        window.location.href = "payment.html";
+      }
+
+      /* ===============================
+   LOG PATTERN INFO
+================================ */
+      console.log(
+        "==============================================================",
+      );
+      console.log("CINEBOOK - REVIEW SUMMARY");
+      console.log(
+        "==============================================================",
+      );
+      console.log(
+        "Factory Method Pattern: Tickets displayed from TicketFactory",
+      );
+      console.log("Ticket Type:", ticketTypeName);
+      console.log(
+        "Tickets:",
+        savedTickets.length > 0 ? savedTickets : "Created on-the-fly",
+      );
+      console.log(
+        "==============================================================",
+      );
+    </script>
+  </body>
+</html>

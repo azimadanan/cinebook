@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Bookings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="home-page">
+
+<header class="cinebook-header">
+  <h2 class="brand">CineBook</h2>
+  <nav>
+    <a href="home.html">Movies</a>
+    <a class="active">My Bookings</a>
+    <a href="profile.html">Profile</a>
+    <a onclick="logout()">Logout</a>
+  </nav>
+</header>
+
+<main class="cinebook-container">
+  <h1 class="section-title">My Bookings</h1>
+  <div id="list"></div>
+</main>
+
+<script>
+const list = JSON.parse(localStorage.getItem("bookings") || "[]");
+const div = document.getElementById("list");
+div.innerHTML = list.length ? list.map(b => `<p>${b.movie} – ${b.date} ${b.time}</p>`).join("") : "No bookings yet";
+function logout(){localStorage.clear();location.href="index.html";}
+</script>
+
+</body>
+</html>
